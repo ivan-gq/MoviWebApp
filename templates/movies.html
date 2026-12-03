@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}{{ user.name }}'s Movies - MoviWebApp{% endblock %}
+
+{% block content %}
+<p><a href="{{ url_for('index') }}">&larr; Back to Users</a></p>
+<h1>{{ user.name }}'s Favorite Movies</h1>
+
+<div class="card">
+    <h2>Add a Movie</h2>
+    <form action="{{ url_for('add_movie', user_id=user.id) }}" method="POST" class="inline">
+        <input type="text" name="name" placeholder="Enter movie title (e.g. Inception)..." required>
+        <button type="submit">Add Movie</button>
+    </form>
+</div>
+
+{% if movies %}
+    <div class="movie-grid">
+        {% for movie in movies %}
+            <div class="card movie-card">
+                {% if movie.poster %}
+                    <img src="{{ movie.poster }}" alt="{{ movie.name }} poster">
+                {% endif %}
+                <h3>{{ movie.name }} {% if movie.year %}({{ movie.year }}){% endif %}</h3>
+                {% if movie.director %}
+                    <p><strong>Director:</strong> {{ movie.director }}</p>
+                {% endif %}
+
+                <form action="{{ url_for('update_movie', user_id=user.id, movie_id=movie.id) }}" method="POST" class="inline">
+                    <input type="text" name="new_name" value="{{ movie.name }}" required>
+                    <button type="submit">Update</button>
+                </form>
+
+                <form action="{{ url_for('delete_movie', user_id=user.id, movie_id=movie.id) }}" method="POST" class="inline">
+                    <button type="submit" class="danger">Delete</button>
+                </form>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <p>No movies added yet for {{ user.name }}.</p>
+{% endif %}
+{% endblock %}

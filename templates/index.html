@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Users - MoviWebApp{% endblock %}
+
+{% block content %}
+<h1>Registered Users</h1>
+
+<div class="card">
+    <h2>Add a New User</h2>
+    <form action="{{ url_for('create_user') }}" method="POST" class="inline">
+        <input type="text" name="name" placeholder="Enter user name..." required>
+        <button type="submit">Add User</button>
+    </form>
+</div>
+
+{% if users %}
+    <ul>
+        {% for user in users %}
+            <li class="card">
+                <a href="{{ url_for('user_movies', user_id=user.id) }}">
+                    <strong>{{ user.name }}</strong>
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p>No users yet. Add one above to get started.</p>
+{% endif %}
+{% endblock %}
