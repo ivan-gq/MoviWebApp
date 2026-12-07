@@ -1,5 +1,16 @@
-#Ignore files
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environment & secrets
+.venv/
 .env
 
-#Ignore folders
-.venv/
+# Local SQLite database
+instance/
+*.db
+
+# Testing & IDE caches
+.pytest_cache/
+.idea/
