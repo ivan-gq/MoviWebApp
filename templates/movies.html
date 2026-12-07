@@ -1,43 +1,72 @@
 {% extends "base.html" %}
 
-{% block title %}{{ user.name }}'s Movies - MoviWebApp{% endblock %}
+{% block title %}{{ user.name }}'s Favorites - MoviWebApp{% endblock %}
 
 {% block content %}
-<p><a href="{{ url_for('index') }}">&larr; Back to Users</a></p>
+<div class="back-bar">
+    <a href="{{ url_for('index') }}" class="btn btn-secondary btn-sm">
+        <i class="fa-solid fa-arrow-left"></i> Back to Users
+    </a>
+</div>
+
 <h1>{{ user.name }}'s Favorite Movies</h1>
+<p class="subtitle">Add new titles from OMDb, edit existing names, or remove films.</p>
 
 <div class="card">
-    <h2>Add a Movie</h2>
-    <form action="{{ url_for('add_movie', user_id=user.id) }}" method="POST" class="inline">
-        <input type="text" name="name" placeholder="Enter movie title (e.g. Inception)..." required>
-        <button type="submit">Add Movie</button>
+    <h2><i class="fa-solid fa-film"></i> Add a Favorite Movie</h2>
+    <form action="{{ url_for('add_movie', user_id=user.id) }}" method="POST" class="inline-form" onsubmit="const btn = this.querySelector('button'); btn.disabled = true; btn.innerHTML = '<i class=\'fa-solid fa-spinner fa-spin\'></i> Fetching OMDb...';">
+        <input type="text" name="name" placeholder="Search movie title (e.g. Interstellar)..." required>
+        <button type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-magnifying-glass"></i> Add Movie
+        </button>
     </form>
 </div>
 
 {% if movies %}
     <div class="movie-grid">
         {% for movie in movies %}
-            <div class="card movie-card">
-                {% if movie.poster %}
-                    <img src="{{ movie.poster }}" alt="{{ movie.name }} poster">
-                {% endif %}
-                <h3>{{ movie.name }} {% if movie.year %}({{ movie.year }}){% endif %}</h3>
-                {% if movie.director %}
-                    <p><strong>Director:</strong> {{ movie.director }}</p>
-                {% endif %}
+            <article class="movie-card">
+                <div class="poster-wrapper">
+                    {% if movie.poster %}
+                        <img src="{{ movie.poster }}" alt="{{ movie.name }} poster">
+                    {% else %}
+                        <div class="poster-placeholder">
+                            <i class="fa-solid fa-film"></i>
+                            <span>No Poster Available</span>
+                        </div>
+                    {% endif %}
+                </div>
 
-                <form action="{{ url_for('update_movie', user_id=user.id, movie_id=movie.id) }}" method="POST" class="inline">
-                    <input type="text" name="new_name" value="{{ movie.name }}" required>
-                    <button type="submit">Update</button>
-                </form>
+                <div class="movie-body">
+                    <h3 class="movie-title">
+                        {{ movie.name }} {% if movie.year %}({{ movie.year }}){% endif %}
+                    </h3>
+                    <p class="movie-meta">
+                        <i class="fa-solid fa-video"></i>
+                        {{ movie.director if movie.director else "Director unknown" }}
+                    </p>
 
-                <form action="{{ url_for('delete_movie', user_id=user.id, movie_id=movie.id) }}" method="POST" class="inline">
-                    <button type="submit" class="danger">Delete</button>
-                </form>
-            </div>
+                    <div class="movie-actions">
+                        <form action="{{ url_for('update_movie', user_id=user.id, movie_id=movie.id) }}" method="POST" class="inline-form">
+                            <input type="text" name="new_name" value="{{ movie.name }}" aria-label="Edit movie title" required>
+                            <button type="submit" class="btn btn-secondary btn-sm" title="Save title">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                        </form>
+
+                        <form action="{{ url_for('delete_movie', user_id=user.id, movie_id=movie.id) }}" method="POST">
+                            <button type="submit" class="btn btn-danger btn-sm" style="width: 100%;">
+                                <i class="fa-solid fa-trash"></i> Remove
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </article>
         {% endfor %}
     </div>
 {% else %}
-    <p>No movies added yet for {{ user.name }}.</p>
+    <div class="card">
+        <p class="subtitle">No favorite movies yet. Search for a title above to add one!</p>
+    </div>
 {% endif %}
 {% endblock %}

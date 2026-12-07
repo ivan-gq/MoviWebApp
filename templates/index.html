@@ -3,27 +3,36 @@
 {% block title %}Users - MoviWebApp{% endblock %}
 
 {% block content %}
-<h1>Registered Users</h1>
+<h1>Movie Lovers</h1>
+<p class="subtitle">Select a profile to browse or manage their favorite films.</p>
 
 <div class="card">
-    <h2>Add a New User</h2>
-    <form action="{{ url_for('create_user') }}" method="POST" class="inline">
+    <h2><i class="fa-solid fa-user-plus"></i> Register a New User</h2>
+    <form action="{{ url_for('create_user') }}" method="POST" class="inline-form">
         <input type="text" name="name" placeholder="Enter user name..." required>
-        <button type="submit">Add User</button>
+        <button type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-plus"></i> Add User
+        </button>
     </form>
 </div>
 
 {% if users %}
-    <ul>
+    <ul class="user-grid">
         {% for user in users %}
-            <li class="card">
-                <a href="{{ url_for('user_movies', user_id=user.id) }}">
-                    <strong>{{ user.name }}</strong>
+            <li>
+                <a href="{{ url_for('user_movies', user_id=user.id) }}" class="user-card">
+                    <div class="user-info">
+                        <div class="avatar">{{ user.name[0]|upper }}</div>
+                        <strong>{{ user.name }}</strong>
+                    </div>
+                    <i class="fa-solid fa-chevron-right"></i>
                 </a>
             </li>
         {% endfor %}
     </ul>
 {% else %}
-    <p>No users yet. Add one above to get started.</p>
+    <div class="card">
+        <p class="subtitle">No users registered yet. Create the first profile above!</p>
+    </div>
 {% endif %}
 {% endblock %}

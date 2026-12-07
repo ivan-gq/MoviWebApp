@@ -1,36 +1,89 @@
+import logging
+from sqlalchemy.exc import SQLAlchemyError
 from models import db, User, Movie
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 
 class DataManager:
     def create_user(self, name):
-        new_user = User(name=name)
-        db.session.add(new_user)
-        db.session.commit()
-        return new_user
+        if not isinstance(name, str) or not name.strip():
+            logger.warning("Invalid user name provided: %r", name)
+            return None
+
+        new_user = User(name=name.strip())
+        try:
+            db.session.add(new_user)
+            db.session.commit()
+            return new_user
+        except SQLAlchemyError as e:
+            db.session.rollback()
+            logger.error("Database error creating user '%s': %s", name, e)
+            return None
 
     def get_users(self):
-        return User.query.all()
+        try:
+            return User.query.all()
+        except SQLAlchemyError as e:
+            logger.error("Database error fetching users: %s", e)
+            return []
 
     def get_movies(self, user_id):
-        return Movie.query.filter_by(user_id=user_id).all()
-    
-    def add_movie(self, movie):
-        db.session.add(movie)
-        db.session.commit()
-        return movie
+        if not isinstance(user_id, int):
+            logger.warning("Expected int for user_id, got %s", type(user_id).__name__)
+            return []
 
-    def update_movie(self, movie_id, new_name):
-        movie = db.session.get(Movie, movie_id)
-        if movie:
-            movie.name = new_name
+        try:
+            return Movie.query.filter_by(user_id=user_id).all()
+        except SQLAlchemyError as e:
+            logger.error("Database error fetching movies for user %s: %s", user_id, e)
+            return []
+
+    def add_movie(self, movie):
+        if not isinstance(movie, Movie):
+            logger.warning("Expected Movie instance, got %s", type(movie).__name__)
+            return None
+
+        try:
+            db.session.add(movie)
             db.session.commit()
             return movie
-        return None
+        except SQLAlchemyError as e:
+            db.session.rollback()
+            logger.error("Database error adding movie '%s': %s", movie.name, e)
+            return None
+
+    def update_movie(self, movie_id, new_name):
+        if not isinstance(movie_id, int) or not isinstance(new_name, str) or not new_name.strip():
+            logger.warning("Invalid arguments to update_movie: id=%r, new_name=%r", movie_id, new_name)
+            return None
+
+        try:
+            movie = db.session.get(Movie, movie_id)
+            if not movie:
+                return None
+            movie.name = new_name.strip()
+            db.session.commit()
+            return movie
+        except SQLAlchemyError as e:
+            db.session.rollback()
+            logger.error("Database error updating movie %s: %s", movie_id, e)
+            return None
 
     def delete_movie(self, movie_id):
-        movie = db.session.get(Movie, movie_id)
-        if movie:
+        if not isinstance(movie_id, int):
+            logger.warning("Expected int for movie_id, got %s", type(movie_id).__name__)
+            return False
+
+        try:
+            movie = db.session.get(Movie, movie_id)
+            if not movie:
+                return False
             db.session.delete(movie)
             db.session.commit()
             return True
-        return False
+        except SQLAlchemyError as e:
+            db.session.rollback()
+            logger.error("Database error deleting movie %s: %s", movie_id, e)
+            return False
